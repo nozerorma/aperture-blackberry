@@ -2879,9 +2879,11 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
         if (currentFocusDistance != null) {
             builder.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
             builder.setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, currentFocusDistance)
-        } else {
-            builder.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE)
         }
+        // Do not pin AF_MODE here when focus is automatic: Camera2 interop options override
+        // CameraX, so forcing CONTINUOUS_PICTURE turned every tap-to-focus trigger into a
+        // "lock current CAF state" (afState NOT_FOCUSED_LOCKED in ~200 ms, no new scan).
+        // CameraX already uses CONTINUOUS_PICTURE by default and switches to AUTO on tap.
         if (currentAwbMode != null) {
             builder.setCaptureRequestOption(CaptureRequest.CONTROL_AWB_MODE, currentAwbMode)
         } else {
