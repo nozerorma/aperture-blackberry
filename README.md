@@ -74,6 +74,12 @@ Specifically optimized and tested for keyboard-centric and unique form-factor de
   - **Min Latency** (Fast capture pipeline) with optional **ZSL (Zero Shutter Lag)** on/off toggle.
   - **Max Quality** (Multi-frame post-processing and maximum image quality).
 
+### 🖼️ Multi-frame Photos (experimental)
+- Optional, **off by default** (Settings → *Multi-frame photos (Arco)*). Rear camera only; needs RAW support, manual sensor control and OpenGL ES 3.1.
+- Takes a burst of RAW frames and merges them on the GPU (alignment, noise-aware merge, demosaic, tone mapping): less noise and more dynamic range than a single frame. A photo takes about 5 seconds.
+- The pipeline comes from [Arco](https://github.com/giannoccarol/cityman-camera) and is adapted to CameraX in `app/src/main/java/org/lineageos/aperture/arco` (see the README there for how it works and its limits).
+- Tuned on a BlackBerry KEY2 against its own JPEGs. Known limits: colour and highlights are not yet on par with the single-frame JPEG (skies come out greyer), no highlight bracketing, no gyroscope, 1× zoom only.
+
 ### 🌐 Multilingual Support
 - Fully localized in **English**, **Spanish** (*Español*), and **Catalan** (*Català*).
 
@@ -117,3 +123,5 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 ## 📄 License
 
 Based on [LineageOS Aperture](https://github.com/LineageOS/android_packages_apps_Aperture), licensed under the Apache License, Version 2.0.
+
+The multi-frame pipeline in `app/src/main/java/org/lineageos/aperture/arco` comes from [Arco](https://github.com/giannoccarol/cityman-camera) and is licensed under GPL-3.0-or-later; an APK that includes it is GPL-3.0-or-later as a whole (license text in `LICENSES/`).
