@@ -114,6 +114,8 @@
     <string name="enable_zsl_summary">Utiliza el modo sin retardo de obturación cuando la cámara lo admita. En este modo, los efectos fotográficos están desactivados. Ten en cuenta que este modo es actualmente experimental</string>
     <string name="use_photo_jpeg_ultra_hdr_title">Guardar imágenes como JPEG Ultra HDR</string>
     <string name="use_photo_jpeg_ultra_hdr_summary">Guardar imágenes como JPEG Ultra HDR cuando esté disponible para mejorar las imágenes HDR</string>
+    <string name="enable_arco_multi_frame_title">Fotos multifotograma (Arco)</string>
+    <string name="enable_arco_multi_frame_summary">Toma una ráfaga de fotogramas RAW y los fusiona en la GPU para tener menos ruido y más rango dinámico. Solo cámara trasera; procesar cada foto tarda unos segundos.</string>
     <string name="enable_raw_image_capture_title">Habilitar la captura de imágenes RAW</string>
     <string name="enable_raw_image_capture_summary">Habilitar la captura de imágenes RAW. Las fotos no se pueden guardar como JPEG Ultra HDR cuando la captura RAW está habilitada.</string>
     <string name="disable_jpeg_with_raw_title">Desactivar JPEG con RAW</string>

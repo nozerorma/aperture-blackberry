@@ -341,6 +341,7 @@ class SettingsActivity : AppCompatActivity(R.layout.activity_settings) {
                 putBoolean("enable_zsl", false)
                 putBoolean("use_photo_jpeg_ultra_hdr", true)
                 putBoolean("enable_raw_image_capture", false)
+                putBoolean("enable_arco_multi_frame", false)
                 putBoolean("disable_jpeg_with_raw", false)
                 putBoolean("video_stabilization", true)
             }
@@ -352,6 +353,7 @@ class SettingsActivity : AppCompatActivity(R.layout.activity_settings) {
                 putString("photo_capture_mode", "minimize_latency")
                 putBoolean("enable_zsl", false)
                 putBoolean("enable_raw_image_capture", false)
+                putBoolean("enable_arco_multi_frame", false)
                 putBoolean("disable_jpeg_with_raw", false)
             }
         }

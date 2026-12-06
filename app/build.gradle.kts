@@ -56,6 +56,8 @@ android {
         debug {
             // High-performance non-debuggable build signed with dedicated blackberry keystore
             isDebuggable = false
+            // Test installs next to the real app: ./gradlew assembleDebug -ParcoSuffix
+            if (project.hasProperty("arcoSuffix")) applicationIdSuffix = ".arco"
             signingConfig = signingConfigs.getByName("blackberry")
         }
     }
@@ -93,6 +95,8 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.exifinterface)
+
+    testImplementation(libs.junit4)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)

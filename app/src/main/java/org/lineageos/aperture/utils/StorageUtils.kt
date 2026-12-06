@@ -74,6 +74,29 @@ object StorageUtils {
             .build()
     }
 
+    /**
+     * Creates a pending JPEG row in the camera folder, named like the photos CameraX stores. The caller
+     * writes the bytes and then calls [publishPhoto].
+     */
+    fun insertPhoto(contentResolver: ContentResolver, mimeType: String, timestamp: Long): android.net.Uri? {
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, getTimeString(timestamp))
+            put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.Images.Media.RELATIVE_PATH, STORAGE_DESTINATION)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            put(MediaStore.Images.Media.DATE_TAKEN, timestamp)
+        }
+        return contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+    }
+
+    fun publishPhoto(contentResolver: ContentResolver, uri: android.net.Uri) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+        }
+    }
+
     private fun getTimeString(timestamp: Long): String {
         return SimpleDateFormat(FILENAME_FORMAT, Locale.US).format(timestamp)
     }

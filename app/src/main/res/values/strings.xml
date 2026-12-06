@@ -151,6 +151,8 @@
     <string name="enable_zsl_summary">Use Zero-Shutter Lag mode when the camera supports it. On this mode photo effects are disabled. Note that this mode is currently experimental</string>
     <string name="use_photo_jpeg_ultra_hdr_title">Save images as JPEG Ultra HDR</string>
     <string name="use_photo_jpeg_ultra_hdr_summary">Save images as JPEG Ultra HDR when available to improve HDR images</string>
+    <string name="enable_arco_multi_frame_title">Multi-frame photos (Arco)</string>
+    <string name="enable_arco_multi_frame_summary">Takes a burst of RAW frames and merges them on the GPU for less noise and more dynamic range. Rear camera only; a photo takes a few seconds to process.</string>
     <string name="enable_raw_image_capture_title">Enable RAW image capture</string>
     <string name="enable_raw_image_capture_summary">Enable RAW image capture. Photos cannot be stored as JPEG Ultra HDR when RAW capture is enabled</string>
     <string name="disable_jpeg_with_raw_title">Disable JPEG with RAW</string>

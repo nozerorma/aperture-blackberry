@@ -61,6 +61,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import org.lineageos.aperture.ext.applicationContext
 import org.lineageos.aperture.ext.broadcastReceiverFlow
+import org.lineageos.aperture.arco.ArcoBurst
+import org.lineageos.aperture.arco.ArcoEngine
 import org.lineageos.aperture.ext.flashMode
 import org.lineageos.aperture.ext.locationFlow
 import org.lineageos.aperture.ext.mapToRange
@@ -955,6 +957,7 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
                     preferencesRepository.enableZsl,
                     preferencesRepository.usePhotoJpegUltraHdr,
                     preferencesRepository.enableRawImageCapture,
+                    preferencesRepository.enableArcoMultiFrame,
                     preferencesRepository.disableJpegWithRaw,
                     preferencesRepository.videoStabilization,
                     preferencesRepository.videoMirrorMode,
@@ -1007,6 +1010,8 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
         cameraExecutor.shutdown()
 
         cameraSoundsUtils.release()
+
+        arcoEngineOrNull?.release()
     }
 
     /**
@@ -1066,6 +1071,11 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
         }
 
         cameraState.value = CameraState.TAKING_PHOTO
+
+        if (arcoActive()) {
+            takeArcoPhoto()
+            return
+        }
 
         val photoOutputStream = if (inSingleCaptureMode.value) {
             ByteArrayOutputStream(SINGLE_CAPTURE_PHOTO_BUFFER_INITIAL_SIZE_BYTES)
@@ -1189,6 +1199,44 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
                 ContextCompat.getMainExecutor(applicationContext),
                 onImageSavedCallback,
             )
+        }
+    }
+
+    private var arcoEngineOrNull: ArcoEngine? = null
+
+    /** Multi-frame is on, and the camera is bound with the RAW output format that it needs. */
+    private fun arcoActive() = preferencesRepository.enableArcoMultiFrame.value
+            && !inSingleCaptureMode.value
+            && cameraController.imageOutputFormat == ImageCapture.OUTPUT_FORMAT_RAW
+
+    private fun takeArcoPhoto() {
+        val engine = arcoEngineOrNull ?: ArcoEngine().also { arcoEngineOrNull = it }
+        viewModelScope.launch {
+            emitEvent(Event.PhotoCaptureStatus.CaptureStarted)
+            cameraSoundsUtils.playShutterClick()
+            try {
+                val zoom = cameraController.zoomState.value?.zoomRatio ?: 1f
+                val uri = ArcoBurst(applicationContext, cameraController, engine).capture(location.value, zoom)
+                mediaRepository.broadcastNewPicture(uri)
+                emitEvent(
+                    Event.PhotoCaptureStatus.ImageSaved(
+                        ImageCapture.OutputFileResults(uri, ImageFormat.JPEG),
+                        null,
+                    )
+                )
+            } catch (e: Throwable) {
+                Log.e(LOG_TAG, "Multi-frame photo failed", e)
+                emitEvent(
+                    Event.PhotoCaptureStatus.Error(
+                        ImageCaptureException(ImageCapture.ERROR_UNKNOWN, e.message ?: "Multi-frame photo failed", e)
+                    )
+                )
+                android.widget.Toast.makeText(
+                    applicationContext, "Multi-frame photo failed: ${e.message}", android.widget.Toast.LENGTH_LONG,
+                ).show()
+            } finally {
+                cameraState.value = CameraState.IDLE
+            }
         }
     }
 
@@ -1801,6 +1849,12 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
             val disableJpegWithRaw = preferencesRepository.disableJpegWithRaw.value
             val photoOutputFormat = when {
                 inSingleCaptureMode.value -> PhotoOutputFormat.JPEG
+
+                // Multi-frame photos need RAW frames in memory, from the rear camera, and a GPU with compute shaders.
+                preferencesRepository.enableArcoMultiFrame.value
+                        && camera.cameraFacing == CameraFacing.BACK
+                        && camera.supportedPhotoOutputFormats.contains(PhotoOutputFormat.RAW)
+                        && ArcoBurst.gpuSupported(applicationContext) -> PhotoOutputFormat.RAW
 
                 enableRawImageCapture
                         && disableJpegWithRaw

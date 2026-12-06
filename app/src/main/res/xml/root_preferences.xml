@@ -121,6 +121,13 @@
 
         <SwitchPreference
             app:defaultValue="false"
+            app:icon="@drawable/ic_raw_on"
+            app:key="enable_arco_multi_frame"
+            app:summary="@string/enable_arco_multi_frame_summary"
+            app:title="@string/enable_arco_multi_frame_title" />
+
+        <SwitchPreference
+            app:defaultValue="false"
             app:dependency="enable_raw_image_capture"
             app:icon="@drawable/ic_broken_image"
             app:key="disable_jpeg_with_raw"

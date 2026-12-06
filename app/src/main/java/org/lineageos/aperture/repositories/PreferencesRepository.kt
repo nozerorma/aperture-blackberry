@@ -252,6 +252,14 @@ class PreferencesRepository(
     ).asPreferenceHolder()
 
     /**
+     * Multi-frame photos: a burst of RAW frames merged on the GPU (Arco's pipeline).
+     */
+    val enableArcoMultiFrame = primitivePreference(
+        key = "enable_arco_multi_frame",
+        defaultValue = false,
+    ).asPreferenceHolder()
+
+    /**
      * Whether storing JPEG should be disabled when using RAW.
      */
     val disableJpegWithRaw = primitivePreference(
