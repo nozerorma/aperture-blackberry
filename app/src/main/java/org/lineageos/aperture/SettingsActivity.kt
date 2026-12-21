@@ -40,6 +40,7 @@ import org.lineageos.aperture.models.Permission
 import org.lineageos.aperture.models.PermissionState
 import org.lineageos.aperture.repositories.PreferencesRepository.Companion.preferenceStringToGestureAction
 import org.lineageos.aperture.repositories.PreferencesRepository.Companion.sharedPreferencesKeyPrefix
+import org.lineageos.aperture.utils.StorageUtils
 import org.lineageos.aperture.utils.UpdateChecker
 import org.lineageos.aperture.repositories.PreferencesRepository.Companion.toPreferenceString
 import org.lineageos.aperture.utils.CameraSoundsUtils
@@ -223,6 +224,12 @@ class SettingsActivity : AppCompatActivity(R.layout.activity_settings) {
                     }
             }
             shutterSound?.isVisible = !CameraSoundsUtils.mustPlaySounds
+
+            // Only offer the SD card when one is inserted (or the option is already on)
+            findPreference<SwitchPreference>(StorageUtils.SAVE_TO_SD_CARD_KEY)?.let {
+                it.isVisible = it.isChecked ||
+                        StorageUtils.sdCardVolumeName(requireContext()) != null
+            }
 
             // Photo capture mode
             photoCaptureMode.onPreferenceChangeListener = photoCaptureModePreferenceChangeListener

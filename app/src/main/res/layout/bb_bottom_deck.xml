@@ -68,6 +68,22 @@
         app:layout_constraintStart_toEndOf="@+id/galleryButtonCardView"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- 2b. Video pause/resume: takes the flip camera slot while recording, so a tap on the
+         shutter always stops the recording instead of landing on a pause button over it -->
+    <ImageButton
+        android:id="@+id/videoRecordingStateButton"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@null"
+        android:contentDescription="@string/video_recording_state_button_description"
+        android:scaleType="fitCenter"
+        android:src="@drawable/avd_video_recording_pause"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/flipCameraButton"
+        app:layout_constraintEnd_toEndOf="@+id/flipCameraButton"
+        app:layout_constraintStart_toStartOf="@+id/flipCameraButton"
+        app:layout_constraintTop_toTopOf="@+id/flipCameraButton" />
+
     <!-- 3. Primary Shutter Button (Center) -->
     <FrameLayout
         android:id="@+id/bbShutterContainer"
@@ -100,17 +116,6 @@
             android:scaleType="centerInside"
             android:soundEffectsEnabled="false"
             android:src="@drawable/avd_photo_capture" />
-
-        <!-- Video recording state indicator (inside/over shutter) -->
-        <ImageButton
-            android:id="@+id/videoRecordingStateButton"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_gravity="center"
-            android:background="@null"
-            android:contentDescription="@string/video_recording_state_button_description"
-            android:src="@drawable/avd_video_recording_pause"
-            android:visibility="gone" />
 
     </FrameLayout>
 

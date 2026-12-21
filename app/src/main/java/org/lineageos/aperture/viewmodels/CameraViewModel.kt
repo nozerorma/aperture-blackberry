@@ -1104,6 +1104,7 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
 
         // Create output options object which contains file + metadata
         val timestamp = System.currentTimeMillis()
+        val volume = StorageUtils.targetVolume(applicationContext)
         val outputOptions = StorageUtils.getPhotoMediaStoreOutputOptions(
             applicationContext.contentResolver,
             ImageCapture.Metadata().apply {
@@ -1117,6 +1118,7 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
             mimeType,
             timestamp,
             photoOutputStream,
+            volume,
         )
 
         // Set up image capture listener, which is triggered after photo has
@@ -1184,6 +1186,7 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
                     },
                     "image/x-adobe-dng",
                     timestamp,
+                    volume = volume,
                 )
 
                 cameraController.takePicture(
@@ -1259,7 +1262,8 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
         val outputOptions = StorageUtils.getVideoMediaStoreOutputOptions(
             applicationContext.contentResolver,
             System.currentTimeMillis(),
-            location.value.takeUnless { inSingleCaptureMode.value }
+            location.value.takeUnless { inSingleCaptureMode.value },
+            StorageUtils.targetVolume(applicationContext),
         )
 
         // Play shutter sound
@@ -1269,7 +1273,7 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
             delay(delayTime)
 
             // Start recording
-            videoRecording.value = cameraController.startRecording(
+            videoRecording.value = try { cameraController.startRecording(
                 outputOptions,
                 videoAudioConfig,
                 cameraExecutor,
@@ -1311,6 +1315,11 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
                         videoRecording.value = null
                     }
                 }
+            } } catch (e: IllegalArgumentException) {
+                // e.g. the SD card was ejected between the volume check and the MediaStore insert
+                Log.e(LOG_TAG, "Failed to start video recording", e)
+                cameraState.value = CameraState.IDLE
+                null
             }
         }
     }
