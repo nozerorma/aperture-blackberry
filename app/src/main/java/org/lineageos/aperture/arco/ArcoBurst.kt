@@ -247,7 +247,7 @@ class ArcoBurst(
     private fun save(jpeg: ByteArray, w: Int, h: Int, plan: BurstPlan, meter: DngInfo, location: Location?, front: Boolean): Uri {
         val resolver = context.contentResolver
         val now = System.currentTimeMillis()
-        val uri = StorageUtils.insertPhoto(resolver, "image/jpeg", now) ?: error("MediaStore insert failed")
+        val uri = StorageUtils.insertPhoto(resolver, "image/jpeg", now, StorageUtils.targetVolume(context)) ?: error("MediaStore insert failed")
         try {
             resolver.openOutputStream(uri)?.use { it.write(jpeg) } ?: error("cannot open $uri")
             resolver.openFileDescriptor(uri, "rw")?.use { fd ->
